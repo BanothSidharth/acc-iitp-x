@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Deploy this folder to Vercel with the REST API — no CLI install, no npm.
 //
-//   VERCEL_TOKEN=... node tools/deploy.mjs [--project acc-iitp-x] [--dry-run]
+//   VERCEL_TOKEN=... node tools/deploy.mjs [--project acc-iitp-x] [--team team_xxx] [--dry-run]
+//
+// Note: this project is already connected to GitHub, so `git push` is the normal
+// way to deploy. This script is the fallback when the Git link is unavailable.
 //
 // Why not `vercel deploy`? The CLI wants a global npm install; this only needs
 // Node's fetch and a token from https://vercel.com/account/tokens.
@@ -22,6 +25,8 @@ const flag = (name, fallback) => {
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : fallback;
 };
 const PROJECT = flag('project', 'acc-iitp-x');
+const TEAM = flag('team', process.env.VERCEL_TEAM || '');
+const q = TEAM ? `teamId=${TEAM}&` : '';
 const DRY = args.includes('--dry-run');
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.vercel', '.npm-cache', '.DS_Store']);
@@ -76,7 +81,7 @@ if (!TOKEN) {
   process.exit(2);
 }
 
-const post = await fetch(`${API}/v13/deployments?forceNew=1&skipAutoDetectionConfirmation=1`, {
+const post = await fetch(`${API}/v13/deployments?${q}forceNew=1&skipAutoDetectionConfirmation=1`, {
   method: 'POST',
   headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
   body: JSON.stringify(payload),
@@ -95,7 +100,7 @@ console.log(`deployment ${id} queued (${created.url}) — waiting for READY…`)
 let state = created.readyState;
 for (let i = 0; i < 60 && !['READY', 'ERROR', 'CANCELED'].includes(state); i++) {
   await new Promise((r) => setTimeout(r, 2000));
-  const res = await fetch(`${API}/v13/deployments/${id}`, { headers: { authorization: `Bearer ${TOKEN}` } });
+  const res = await fetch(`${API}/v13/deployments/${id}?${q}`, { headers: { authorization: `Bearer ${TOKEN}` } });
   const d = await res.json();
   state = d.readyState;
   process.stdout.write(`\r  state: ${state}   `);
