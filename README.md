@@ -105,9 +105,28 @@ both download loops, and ZIP structure/contents.
 ## Files
 
 ```
-server.mjs            static server + read-only API proxy (Node stdlib)
+lib/upstream.mjs      allowlist + upstream call, shared by both entry points
+server.mjs            local dev: static files + /api/v1/* proxy (Node stdlib)
+api/proxy.js          same proxy as a Vercel function
+vercel.json           outputDirectory public, region bom1, /api/v1 -> proxy rewrite
 public/index.html     UI
 public/app.js         listing, selection, downloads, ZIP writer
 public/styles.css     styles
-test/smoke.mjs        headless end-to-end checks
+test/smoke.mjs        headless end-to-end checks (browser flow, via dev server)
+test/handler.mjs      the Vercel function, mocked req/res, against the live API
+tools/deploy.mjs      deploy through the Vercel REST API (no CLI install)
 ```
+
+### Why a rewrite instead of a catch-all route
+
+`api/v1/[...path].js` looks like the natural shape, but Vercel's static build did
+not register that route — `/api/v1/courses/my` returned 404 while a plain
+`api/ping.js` worked. So the URL is rewritten to a normal function instead:
+
+```json
+{ "source": "/api/v1/:path*", "destination": "/api/proxy?__p=:path*" }
+```
+
+`api/proxy.js` reads `__p` for the upstream path and rebuilds the query string
+without it. Verified live: `/api/v1/resources?courseId=91&page=2` returns the
+second page of 35 items.
