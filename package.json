@@ -6,7 +6,11 @@
   "description": "Local web UI to bulk-download ACC IIT Patna course files",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node test/smoke.mjs"
+    "test": "node test/smoke.mjs",
+    "test:api": "node test/handler.mjs",
+    "deploy": "node tools/deploy.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

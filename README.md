@@ -58,11 +58,31 @@ not in a cookie of this app, never written to disk.
 - Nothing is proxied for writing: `POST`/`PUT`/`DELETE` are refused, and the
   allowlist blocks paths like `/auth/login`.
 
+## Deploy (Vercel)
+
+The local `server.mjs` and the deployed `api/v1/[...path].js` share
+`lib/upstream.mjs`, so behaviour is identical — only the entry point differs.
+
+```bash
+VERCEL_TOKEN=... node tools/deploy.mjs            # REST API, no CLI install
+# or: import github.com/BanothSidharth/acc-iitp-x in the Vercel dashboard
+```
+
+`vercel.json` pins `outputDirectory: public` (static UI) and `regions: ["bom1"]`
+(Mumbai, next to the upstream). The project is named `acc-iitp-x`, which is what
+produces `acc-iitp-x.vercel.app`.
+
+A public deployment is a public convenience, not a public credential: every
+visitor still needs their own token, which is forwarded to IITP and never stored
+or logged. It does mean anyone can use the function as a read-only proxy to the
+allowlisted endpoints, so keep the allowlist narrow.
+
 ## Tests
 
 ```bash
 node server.mjs &
-ACC_TOKEN='<jwt>' node test/smoke.mjs
+ACC_TOKEN='<jwt>' node test/smoke.mjs     # browser flow via the dev server
+ACC_TOKEN='<jwt>' node test/handler.mjs   # the Vercel function, mocked req/res
 ```
 
 The harness runs the real `public/app.js` against a stub DOM and the live API
