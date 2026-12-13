@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ACC course files — bulk downloader</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="logo">📚</div>
+        <div>
+          <h1>ACC course files</h1>
+          <p class="sub">
+            Paste your session token — your enrolled courses load by themselves. Pick a course,
+            tick the files, download them one by one or as a single ZIP.
+          </p>
+        </div>
+      </header>
+
+      <!-- step 1: token ------------------------------------------------------ -->
+      <section class="card">
+        <h2><span class="step">1</span> Connect <span id="whoami" class="course-title"></span></h2>
+        <div class="grid-token">
+          <label class="field">
+            <span>
+              Token <em>(the <code>token</code> cookie)</em>
+              <button id="eye" class="linky" type="button" title="show / hide">show</button>
+            </span>
+            <input id="token" type="password" spellcheck="false" autocomplete="off" placeholder="eyJhbGciOi…" />
+          </label>
+          <div class="actions">
+            <button id="load" class="btn primary">Load my courses</button>
+          </div>
+        </div>
+
+        <details class="help">
+          <summary>Where do I get the token?</summary>
+          <ol>
+            <li>Open <a href="https://acc.iitp.ac.in/dashboard/courses" target="_blank" rel="noreferrer">acc.iitp.ac.in</a> and sign in.</li>
+            <li>
+              DevTools → <b>Application</b> → <b>Cookies</b> → <code>https://acc.iitp.ac.in</code> →
+              copy the value of the cookie named <code>token</code>.
+            </li>
+            <li>
+              Or DevTools → <b>Network</b> → any <code>/api/v1/…</code> request → Request Headers →
+              copy the JWT after <code>token=</code> inside <code>Cookie</code>.
+            </li>
+          </ol>
+          <p class="muted">
+            The token stays in this tab's session storage and is sent only to the local proxy in
+            this app; it is never written to disk. It expires ~48 h after login, and signing out of
+            ACC revokes it.
+          </p>
+        </details>
+
+        <div id="notice" class="notice" hidden></div>
+      </section>
+
+      <!-- step 2: courses ---------------------------------------------------- -->
+      <section id="courses" class="card" hidden>
+        <h2>
+          <span class="step">2</span> Your courses
+          <span id="courseCount" class="course-title"></span>
+        </h2>
+        <div id="courseGrid" class="course-grid"></div>
+
+        <details class="help">
+          <summary>Course missing? Open it by link</summary>
+          <div class="grid-token">
+            <label class="field">
+              <span>Course URL or id</span>
+              <input id="courseLink" type="text" spellcheck="false" autocomplete="off" placeholder="https://acc.iitp.ac.in/dashboard/courses/92  —  or just 92" />
+            </label>
+            <div class="actions">
+              <button id="openLink" class="btn">Open</button>
+            </div>
+          </div>
+          <p class="muted">
+            Only courses you are enrolled in (or administer) appear above — this reads
+            <code>/courses/my</code> with your token. A link works for any course your token can read.
+          </p>
+        </details>
+      </section>
+
+      <!-- step 3: files ------------------------------------------------------ -->
+      <section id="picker" class="card" hidden>
+        <h2>
+          <span class="step">3</span> Pick files
+          <span id="courseTitle" class="course-title"></span>
+          <button id="back" class="linky" type="button">← all courses</button>
+        </h2>
+
+        <div class="toolbar">
+          <label class="check">
+            <input id="all" type="checkbox" />
+            <span>Select all</span>
+          </label>
+          <span id="count" class="muted">0 of 0 selected</span>
+          <span class="spacer"></span>
+          <div id="filters" class="chips"></div>
+        </div>
+
+        <div class="tablewrap">
+          <table id="rows">
+            <thead>
+              <tr>
+                <th class="c-check"></th>
+                <th>File</th>
+                <th class="c-type">Type</th>
+                <th class="c-size">Size</th>
+                <th class="c-status">Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- step 4: go --------------------------------------------------------- -->
+      <section id="go" class="card sticky" hidden>
+        <div class="gobuttons">
+          <button id="dlSelected" class="btn primary">Download selected</button>
+          <button id="dlZip" class="btn">Download as ZIP</button>
+          <span id="estimate" class="muted"></span>
+        </div>
+        <div class="progress" hidden id="progBox">
+          <div class="bar"><div id="bar" class="fill"></div></div>
+          <div class="progline">
+            <span id="progText">idle</span>
+            <button id="cancel" class="linky" type="button">cancel</button>
+          </div>
+        </div>
+        <div id="log" class="log" hidden></div>
+      </section>
+
+      <footer class="foot">
+        <span>Runs locally on <code>127.0.0.1</code> · no upload, no server-side storage</span>
+        <span id="ver" class="muted"></span>
+      </footer>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

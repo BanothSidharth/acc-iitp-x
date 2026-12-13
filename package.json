@@ -1,0 +1,12 @@
+{
+  "name": "acc-course-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local web UI to bulk-download ACC IIT Patna course files",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/smoke.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
