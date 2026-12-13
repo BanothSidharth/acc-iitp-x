@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
   "regions": ["bom1"],
+  "rewrites": [
+    { "source": "/api/v1/:path*", "destination": "/api/proxy?__p=:path*" },
+    { "source": "/api/v1", "destination": "/api/proxy?__p=" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

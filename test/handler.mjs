@@ -3,7 +3,7 @@
 //
 //   ACC_TOKEN=... node test/handler.mjs
 
-import handler from '../api/v1/[...path].js';
+import handler from '../api/proxy.js';
 
 const TOKEN = process.env.ACC_TOKEN || '';
 if (!TOKEN) {
@@ -22,8 +22,11 @@ function mockRes() {
 
 async function call(url, { token = TOKEN, method = 'GET' } = {}) {
   const u = new URL(url, 'https://acc-iitp-x.vercel.app');
-  const seg = u.pathname.replace(/^\/api\/v1\/?/, '').split('/').filter(Boolean);
-  const req = { method, url: u.pathname + u.search, query: { path: seg }, headers: {} };
+  // what Vercel hands the function after the rewrite in vercel.json
+  const sub = u.pathname.replace(/^\/api\/v1\/?/, '');
+  const qs = new URLSearchParams(u.search);
+  qs.set('__p', sub);
+  const req = { method, url: `/api/proxy?${qs}`, query: Object.fromEntries(qs), headers: {} };
   if (token) req.headers['x-acc-token'] = token;
   const res = mockRes();
   await handler(req, res);
